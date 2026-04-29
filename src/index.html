@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MORPHO — File Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <header>
+      <div>
+        <div class="logo">MORPH<span>O</span></div>
+        <div class="logo-sub">File Converter</div>
+      </div>
+      <div class="badge">CLIENT-SIDE · NO UPLOAD</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('video',this)">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,8 16,12 10,16"/></svg>
+        Video
+      </button>
+      <button class="tab-btn" onclick="switchTab('audio',this)">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        Audio
+      </button>
+      <button class="tab-btn" onclick="switchTab('image',this)">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        Image
+      </button>
+      <button class="tab-btn" onclick="switchTab('subtitle',this)">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="11" x2="17" y2="11"/><line x1="7" y1="15" x2="13" y2="15"/></svg>
+        Subtitle
+      </button>
+    </div>
+
+    <div id="panel-video" class="panel active">
+      <div class="drop-zone" id="dz-video" ondragover="dzDrag(event,'dz-video')" ondragleave="dzLeave('dz-video')" ondrop="dzDrop(event,'video')">
+        <input type="file" id="file-video" accept="video/*,.mkv,.avi,.flv" onchange="fileSelected(this,'video')">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none" opacity=".5"/></svg>
+        <div class="drop-text">
+          <strong>Drop video file here</strong> or click to browse<br>
+          <span class="formats">MP4 · AVI · MKV · MOV · WEBM · FLV · 3GP</span>
+        </div>
+      </div>
+      <div class="file-info" id="fi-video">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,8 16,12 10,16"/></svg></div>
+        <div class="file-meta"><div class="file-name" id="fn-video"></div><div class="file-size" id="fs-video"></div></div>
+        <button class="file-remove" onclick="removeFile('video')">✕ Remove</button>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <label>Output Format</label>
+          <select id="vfmt"><option value="mp4">MP4 (H.264)</option><option value="webm">WEBM (VP9)</option><option value="avi">AVI</option><option value="mov">MOV</option><option value="mkv">MKV</option></select>
+        </div>
+        <div class="setting">
+          <label>Resolution</label>
+          <select id="vres"><option value="">Keep original</option><option value="scale=1920:1080">1920×1080</option><option value="scale=1280:720">1280×720</option><option value="scale=854:480">854×480</option><option value="scale=640:360">640×360</option></select>
+        </div>
+        <div class="setting">
+          <label>Video Bitrate</label>
+          <select id="vbr"><option value="">Auto</option><option value="8000k">8 Mbps</option><option value="4000k">4 Mbps</option><option value="2000k">2 Mbps</option><option value="1000k">1 Mbps</option><option value="500k">500 kbps</option></select>
+        </div>
+        <div class="setting">
+          <label>Audio Bitrate</label>
+          <select id="vabr"><option value="192k">192 kbps</option><option value="128k">128 kbps</option><option value="96k">96 kbps</option><option value="64k">64 kbps</option></select>
+        </div>
+        <div class="setting full">
+          <label>Frame Rate</label>
+          <select id="vfps"><option value="">Keep original</option><option value="60">60 fps</option><option value="30">30 fps</option><option value="25">25 fps</option><option value="24">24 fps</option></select>
+        </div>
+      </div>
+      <div class="convert-wrap">
+        <button class="convert-btn" id="vbtn" onclick="convertVideo()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>
+          Convert Video
+        </button>
+      </div>
+      <div class="progress-wrap" id="vprog">
+        <div class="progress-label"><span>Processing</span><span id="vpct">0%</span></div>
+        <div class="progress-track"><div class="progress-bar" id="vbar"></div></div>
+        <div class="progress-status" id="vstatus">Ready to preview</div>
+      </div>
+      <div class="output-card" id="vout">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,8 16,12 10,16"/></svg></div>
+        <div style="flex:1"><div class="output-name" id="vout-name"></div><div class="output-size" id="vout-size"></div></div>
+        <a class="dl-btn" id="vdl">↓ Download</a>
+      </div>
+      <div class="log-box" id="vlog"></div>
+    </div>
+
+    <div id="panel-audio" class="panel">
+      <div class="drop-zone" id="dz-audio" ondragover="dzDrag(event,'dz-audio')" ondragleave="dzLeave('dz-audio')" ondrop="dzDrop(event,'audio')">
+        <input type="file" id="file-audio" accept="audio/*,.flac,.opus" onchange="fileSelected(this,'audio')">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <div class="drop-text">
+          <strong>Drop audio file here</strong> or click to browse<br>
+          <span class="formats">MP3 · WAV · AAC · FLAC · OGG · M4A · OPUS · WMA</span>
+        </div>
+      </div>
+      <div class="file-info" id="fi-audio">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div class="file-meta"><div class="file-name" id="fn-audio"></div><div class="file-size" id="fs-audio"></div></div>
+        <button class="file-remove" onclick="removeFile('audio')">✕ Remove</button>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <label>Output Format</label>
+          <select id="afmt"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG Vorbis</option><option value="aac">AAC</option><option value="flac">FLAC</option><option value="opus">OPUS</option></select>
+        </div>
+        <div class="setting">
+          <label>Bitrate</label>
+          <select id="abr"><option value="320k">320 kbps</option><option value="256k">256 kbps</option><option value="192k" selected>192 kbps</option><option value="128k">128 kbps</option><option value="96k">96 kbps</option><option value="64k">64 kbps</option></select>
+        </div>
+        <div class="setting">
+          <label>Sample Rate</label>
+          <select id="asr"><option value="">Keep original</option><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option></select>
+        </div>
+        <div class="setting">
+          <label>Channels</label>
+          <select id="ach"><option value="">Keep original</option><option value="2">Stereo (2)</option><option value="1">Mono (1)</option></select>
+        </div>
+      </div>
+      <div class="convert-wrap">
+        <button class="convert-btn" id="abtn" onclick="convertAudio()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>
+          Convert Audio
+        </button>
+      </div>
+      <div class="progress-wrap" id="aprog">
+        <div class="progress-label"><span>Processing</span><span id="apct">0%</span></div>
+        <div class="progress-track"><div class="progress-bar" id="abar"></div></div>
+        <div class="progress-status" id="astatus">Ready to preview</div>
+      </div>
+      <div class="output-card" id="aout">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div style="flex:1"><div class="output-name" id="aout-name"></div><div class="output-size" id="aout-size"></div></div>
+        <a class="dl-btn" id="adl">↓ Download</a>
+      </div>
+      <div class="log-box" id="alog"></div>
+    </div>
+
+    <div id="panel-image" class="panel">
+      <div class="drop-zone" id="dz-image" ondragover="dzDrag(event,'dz-image')" ondragleave="dzLeave('dz-image')" ondrop="dzDrop(event,'image')">
+        <input type="file" id="file-image" accept="image/*" onchange="fileSelected(this,'image')">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" opacity=".5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <div class="drop-text">
+          <strong>Drop image file here</strong> or click to browse<br>
+          <span class="formats">JPG · PNG · WEBP · BMP · GIF · SVG · ICO</span>
+        </div>
+      </div>
+      <div class="file-info" id="fi-image">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+        <div class="file-meta"><div class="file-name" id="fn-image"></div><div class="file-size" id="fs-image"></div></div>
+        <button class="file-remove" onclick="removeFile('image')">✕ Remove</button>
+      </div>
+      <div class="preview-box" id="img-preview">
+        <img id="img-preview-src" alt="preview">
+        <div class="preview-bar"><span id="img-dims">—</span><span id="img-orig-fmt">—</span></div>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <label>Output Format</label>
+          <select id="ifmt" onchange="updateImageSettings()">
+            <option value="jpeg">JPEG</option>
+            <option value="png" selected>PNG</option>
+            <option value="webp">WEBP</option>
+            <option value="bmp">BMP</option>
+          </select>
+        </div>
+        <div class="setting" id="quality-setting">
+          <label>Quality — <span id="qval">92</span>%</label>
+          <div class="range-row">
+            <input type="range" id="iquality" min="1" max="100" value="92" oninput="document.getElementById('qval').textContent=this.value">
+            <span class="range-val" id="qval2">92</span>
+          </div>
+        </div>
+        <div class="setting">
+          <label>Max Width (px)</label>
+          <input type="number" id="iwidth" placeholder="Keep original" min="1">
+        </div>
+        <div class="setting">
+          <label>Max Height (px)</label>
+          <input type="number" id="iheight" placeholder="Keep original" min="1">
+        </div>
+        <div class="setting full">
+          <label class="toggle-row">
+            <label class="toggle"><input type="checkbox" id="iaspect" checked><span class="toggle-slider"></span></label>
+            Maintain aspect ratio
+          </label>
+        </div>
+      </div>
+      <div class="convert-wrap">
+        <button class="convert-btn" id="ibtn" onclick="convertImage()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>
+          Convert Image
+        </button>
+      </div>
+      <div class="output-card" id="iout">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+        <div style="flex:1"><div class="output-name" id="iout-name"></div><div class="output-size" id="iout-size"></div></div>
+        <a class="dl-btn" id="idl">↓ Download</a>
+      </div>
+    </div>
+
+    <div id="panel-subtitle" class="panel">
+      <div class="settings" style="margin-bottom:.875rem">
+        <div class="setting">
+          <label>Input Format</label>
+          <select id="sinfmt" onchange="detectSubFormat()">
+            <option value="auto">Auto-detect</option>
+            <option value="srt">SRT</option>
+            <option value="vtt">VTT (WebVTT)</option>
+            <option value="ass">ASS/SSA</option>
+            <option value="sbv">SBV (YouTube)</option>
+            <option value="lrc">LRC</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label>Output Format</label>
+          <select id="soutfmt">
+            <option value="srt">SRT</option>
+            <option value="vtt">VTT (WebVTT)</option>
+            <option value="ass">ASS</option>
+            <option value="lrc">LRC</option>
+            <option value="txt">Plain Text</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="dz-sub" ondragover="dzDrag(event,'dz-sub')" ondragleave="dzLeave('dz-sub')" ondrop="dzDrop(event,'subtitle')" style="padding:1.5rem 2rem;margin-bottom:.75rem">
+        <input type="file" id="file-subtitle" accept=".srt,.vtt,.ass,.ssa,.sbv,.lrc,.txt" onchange="fileSelected(this,'subtitle')">
+        <div class="drop-text">
+          <strong>Drop subtitle file here</strong> or click to browse<br>
+          <span class="formats">SRT · VTT · ASS · SSA · SBV · LRC</span>
+        </div>
+      </div>
+
+      <div class="sub-editor">
+        <div class="sub-pane">
+          <label>Input <span id="sub-in-badge" style="color:var(--accent);font-size:.6rem"></span></label>
+          <textarea id="sub-input" placeholder="Paste subtitle content here, or drop/open a file above…" oninput="subAutoDetect()"></textarea>
+        </div>
+        <div class="sub-pane">
+          <label>Output <span id="sub-out-badge" style="color:var(--accent2);font-size:.6rem"></span></label>
+          <textarea id="sub-output" placeholder="Converted output will appear here…" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="settings" style="margin-top:.75rem">
+        <div class="setting full">
+          <label class="toggle-row">
+            <label class="toggle"><input type="checkbox" id="strip-html" checked><span class="toggle-slider"></span></label>
+            Strip HTML/formatting tags from output
+          </label>
+        </div>
+      </div>
+
+      <div class="convert-wrap">
+        <button class="convert-btn" id="sbtn" onclick="convertSubtitle()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>
+          Convert Subtitle
+        </button>
+      </div>
+
+      <div class="output-card" id="sout" style="margin-top:.75rem">
+        <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="11" x2="17" y2="11"/><line x1="7" y1="15" x2="13" y2="15"/></svg></div>
+        <div style="flex:1"><div class="output-name" id="sout-name"></div><div class="output-size" id="sout-size"></div></div>
+        <a class="dl-btn" id="sdl">↓ Download</a>
+      </div>
+    </div>
+
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
